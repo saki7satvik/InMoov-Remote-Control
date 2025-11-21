@@ -1,0 +1,40 @@
+{
+  "controllers": {
+    "HEAD": { "address": "0x40" },
+    "RH":   { "address": "0x41" },
+    "RS":   { "address": "0x42" },
+    "LH":   { "address": "0x43" },
+    "LS":   { "address": "0x44" }
+  },
+  "servos": [
+    { "id": "a", "label": "Eye Up/Down",       "controller": "HEAD", "channel": 0, "min": 0,  "max": 180, "default": 90 },
+    { "id": "b", "label": "Eye Left/Right",    "controller": "HEAD", "channel": 1, "min": 0,  "max": 180, "default": 90 },
+    { "id": "c", "label": "Neck Left/Right",   "controller": "HEAD", "channel": 2, "min": 0,  "max": 180, "default": 80 },
+    { "id": "d", "label": "Mouth",             "controller": "HEAD", "channel": 3, "min": 40, "max": 90,  "default": 40 },
+    { "id": "e", "label": "Neck Up/Down",      "controller": "HEAD", "channel": 4, "min": 0,  "max": 180, "default": 90 },
+
+    { "id": "f", "label": "Right Thumb",       "controller": "RH",   "channel": 0, "min": 0,  "max": 180, "default": 180 },
+    { "id": "g", "label": "Right Index",       "controller": "RH",   "channel": 1, "min": 0,  "max": 180, "default": 0 },
+    { "id": "h", "label": "Right Middle",      "controller": "RH",   "channel": 2, "min": 0,  "max": 180, "default": 0 },
+    { "id": "i", "label": "Right Ring",        "controller": "RH",   "channel": 3, "min": 0,  "max": 180, "default": 0 },
+    { "id": "j", "label": "Right Pinky",       "controller": "RH",   "channel": 4, "min": 0,  "max": 180, "default": 0 },
+    { "id": "k", "label": "Right Wrist",       "controller": "RH",   "channel": 5, "min": 0,  "max": 180, "default": 0 },
+
+    { "id": "l", "label": "Left Thumb",        "controller": "LH",   "channel": 0, "min": 0,  "max": 180, "default": 180 },
+    { "id": "m", "label": "Left Index",        "controller": "LH",   "channel": 1, "min": 0,  "max": 180, "default": 180 },
+    { "id": "n", "label": "Left Middle",       "controller": "LH",   "channel": 2, "min": 0,  "max": 180, "default": 180 },
+    { "id": "o", "label": "Left Ring",         "controller": "LH",   "channel": 3, "min": 0,  "max": 180, "default": 180 },
+    { "id": "p", "label": "Left Pinky",        "controller": "LH",   "channel": 4, "min": 0,  "max": 180, "default": 180 },
+    { "id": "q", "label": "Left Wrist",        "controller": "LH",   "channel": 5, "min": 0,  "max": 180, "default": 180 },
+
+    { "id": "r", "label": "R-Shoulder Chest",  "controller": "RS",   "channel": 0, "min": 0,  "max": 180, "default": 90 },
+    { "id": "s", "label": "R-Shoulder Fwd/Bk", "controller": "RS",   "channel": 1, "min": 0,  "max": 180, "default": 90 },
+    { "id": "t", "label": "R-Shoulder Up/Dn",  "controller": "RS",   "channel": 2, "min": 0,  "max": 180, "default": 90 },
+    { "id": "u", "label": "Right Elbow",       "controller": "RS",   "channel": 3, "min": 0,  "max": 180, "default": 180 },
+
+    { "id": "v", "label": "L-Shoulder Chest",  "controller": "LS",   "channel": 0, "min": 0,  "max": 180, "default": 90 },
+    { "id": "w", "label": "L-Shoulder Fwd/Bk", "controller": "LS",   "channel": 1, "min": 0,  "max": 180, "default": 90 },
+    { "id": "x", "label": "L-Shoulder Up/Dn",  "controller": "LS",   "channel": 2, "min": 0,  "max": 180, "default": 90 },
+    { "id": "y", "label": "Left Elbow",        "controller": "LS",   "channel": 3, "min": 0,  "max": 180, "default": 180 }
+  ]
+}

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>InMoov OS v2</title>
+    <style>
+        /* Same Theme Variables */
+        :root {
+            --bg-color: #121214;
+            --card-bg: #1c1c1e;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1a6;
+            --accent-color: #0a84ff;
+            --track-color: #3a3a3c;
+            --danger-color: #ff453a;
+            --success-color: #30d158;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding-top: 80px;
+            padding-bottom: 40px;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 60px;
+            background: rgba(28, 28, 30, 0.95);
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+        .brand { font-weight: 700; letter-spacing: 1px; color: var(--accent-color); }
+        
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #2c2c2e;
+        }
+
+        h2 { 
+            margin-top: 0; 
+            font-size: 1.1rem; 
+            color: var(--text-secondary); 
+            border-bottom: 1px solid #333; 
+            padding-bottom: 10px;
+        }
+
+        /* Sliders */
+        .control-group { margin-bottom: 20px; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem;}
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        /* Inputs & Buttons */
+        input[type=text], input[type=number] {
+            background: #2c2c2e;
+            border: 1px solid #444;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            width: calc(100% - 20px);
+            margin-bottom: 10px;
+        }
+
+        button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 5px;
+        }
+        button.secondary { background: #444; }
+        button.danger { background: var(--danger-color); }
+        button.small { width: auto; padding: 5px 10px; font-size: 0.8rem; }
+
+        /* Library List */
+        .library-item {
+            background: #252528;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .library-actions { display: flex; gap: 5px; }
+
+        /* Section Dividers */
+        .section-title {
+            margin: 40px 0 20px 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        
+        /* Sequencer Styles */
+        #sequence-builder {
+            min-height: 100px;
+            background: #151516;
+            border: 1px dashed #555;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .step-tag {
+            background: var(--accent-color);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .step-tag span { cursor: pointer; font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">INMOOV OS</div>
+    <button class="secondary" style="width: auto;" onclick="resetAll()">RESET</button>
+</header>
+
+<div class="container">
+
+    <div class="section-title">Manual Control</div>
+    <div id="controls-area" class="grid-container">
+        <div>Loading...</div>
+    </div>
+
+    <div class="section-title">Motion Studio</div>
+    <div class="grid-container">
+        
+        <div class="card">
+            <h2>Record Single Pose</h2>
+            <p style="color:#888; font-size:0.9rem">Adjust sliders above, then save current state.</p>
+            <input type="text" id="pose-name" placeholder="Pose Name (e.g. Open Hand)">
+            <input type="text" id="pose-desc" placeholder="Description (optional)">
+            <button onclick="savePose()">Save Current State</button>
+        </div>
+
+        <div class="card">
+            <h2>Create Sequence</h2>
+            <p style="color:#888; font-size:0.9rem">Select poses from Library below to add steps.</p>
+            
+            <div id="sequence-builder">
+                <div style="width:100%; text-align:center; color:#555; padding-top:30px;" id="empty-msg">Sequence Empty</div>
+            </div>
+            
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="seq-name" placeholder="Sequence Name" style="flex:2">
+                <input type="number" id="seq-dur" placeholder="Secs" value="1.0" style="flex:1">
+            </div>
+            
+            <div style="display:flex; gap:10px;">
+                <button class="secondary" onclick="clearBuilder()">Clear</button>
+                <button onclick="saveSequence()">Save Sequence</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="section-title">Library</div>
+    <div class="grid-container">
+        <div class="card">
+            <h2>Saved Poses</h2>
+            <div id="pose-list">Loading...</div>
+        </div>
+        <div class="card">
+            <h2>Saved Sequences</h2>
+            <div id="seq-list">Loading...</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let sequenceSteps = [];
+    const timers = {};
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadControls();
+        await loadLibrary();
+    });
+
+    // --- UI BUILDERS ---
+
+    async function loadControls() {
+        const [configRes, statusRes] = await Promise.all([
+            fetch('/api/config'), fetch('/api/status')
+        ]);
+        const servos = await configRes.json();
+        const status = await statusRes.json();
+        
+        const app = document.getElementById('controls-area');
+        app.innerHTML = '';
+
+        // Group by Controller
+        const groups = {};
+        for (const [id, cfg] of Object.entries(servos)) {
+            const c = cfg.controller || "Misc";
+            if(!groups[c]) groups[c] = [];
+            groups[c].push({id, ...cfg});
+        }
+
+        for (const [grp, list] of Object.entries(groups)) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `<h2>${grp}</h2>`;
+            list.forEach(s => {
+                const val = status[s.id] || s.default;
+                card.appendChild(createSlider(s, val));
+            });
+            app.appendChild(card);
+        }
+    }
+
+    function createSlider(servo, val) {
+        const div = document.createElement('div');
+        div.className = 'control-group';
+        div.innerHTML = `
+            <div class="info-row">
+                <span>${servo.label}</span>
+                <span id="disp-${servo.id}" style="color:var(--accent-color)">${val}°</span>
+            </div>
+            <input type="range" min="${servo.min}" max="${servo.max}" value="${val}" 
+                   oninput="updateServo('${servo.id}', this.value)">
+        `;
+        return div;
+    }
+
+    async function loadLibrary() {
+        const res = await fetch('/api/library');
+        const lib = await res.json();
+        
+        // Render Poses
+        const pList = document.getElementById('pose-list');
+        pList.innerHTML = '';
+        for (const [name, data] of Object.entries(lib.poses)) {
+            pList.innerHTML += `
+                <div class="library-item">
+                    <div>
+                        <div style="font-weight:bold">${name}</div>
+                        <div style="font-size:0.8rem; color:#888">${data.description}</div>
+                    </div>
+                    <div class="library-actions">
+                        <button class="small secondary" onclick="addToSequence('${name}')">Add to Seq</button>
+                        <button class="small" onclick="runPose('${name}')">Load</button>
+                        <button class="small danger" onclick="deletePose('${name}')">X</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render Sequences
+        const sList = document.getElementById('seq-list');
+        sList.innerHTML = '';
+        for (const [name, steps] of Object.entries(lib.sequences)) {
+            sList.innerHTML += `
+                <div class="library-item">
+                    <div>
+                        <div style="font-weight:bold">${name}</div>
+                        <div style="font-size:0.8rem; color:#888">${steps.length} steps</div>
+                    </div>
+                    <div class="library-actions">
+                        <button class="small" onclick="runSequence('${name}')">Play</button>
+                        <button class="small danger" onclick="deleteSequence('${name}')">X</button>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    // --- ACTIONS ---
+
+    function updateServo(id, val) {
+        document.getElementById(`disp-${id}`).innerText = val + '°';
+        if(timers[id]) clearTimeout(timers[id]);
+        timers[id] = setTimeout(() => {
+            fetch('/api/set', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({[id]: parseInt(val)})
+            });
+        }, 40);
+    }
+
+    async function savePose() {
+        const name = document.getElementById('pose-name').value;
+        const desc = document.getElementById('pose-desc').value;
+        if(!name) return alert("Enter a name");
+        
+        await fetch('/api/pose/save', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({name, description: desc})
+        });
+        loadLibrary();
+        document.getElementById('pose-name').value = '';
+    }
+
+    async function runPose(name) {
+        await fetch('/api/pose/load', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({name})
+        });
+        // Update sliders to reflect new state (optional, simplified by just reloading controls)
+        setTimeout(loadControls, 500); 
+    }
+
+    async function deletePose(name) {
+        if(!confirm("Delete pose?")) return;
+        await fetch('/api/pose/delete', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({name})
+        });
+        loadLibrary();
+    }
+
+    // --- SEQUENCER LOGIC ---
+
+    function addToSequence(poseName) {
+        document.getElementById('empty-msg').style.display = 'none';
+        const dur = parseFloat(document.getElementById('seq-dur').value) || 1.0;
+        
+        sequenceSteps.push({ pose: poseName, duration: dur });
+        renderBuilder();
+    }
+
+    function renderBuilder() {
+        const container = document.getElementById('sequence-builder');
+        // Keep the empty message hidden/shown logic if you want
+        container.innerHTML = ''; 
+        
+        sequenceSteps.forEach((step, idx) => {
+            container.innerHTML += `
+                <div class="step-tag">
+                    ${step.pose} (${step.duration}s)
+                    <span onclick="removeStep(${idx})">&times;</span>
+                </div>
+            `;
+        });
+    }
+
+    function removeStep(idx) {
+        sequenceSteps.splice(idx, 1);
+        renderBuilder();
+    }
+
+    function clearBuilder() {
+        sequenceSteps = [];
+        document.getElementById('sequence-builder').innerHTML = '<div style="width:100%; text-align:center; color:#555; padding-top:30px;" id="empty-msg">Sequence Empty</div>';
+    }
+
+    async function saveSequence() {
+        const name = document.getElementById('seq-name').value;
+        if(!name || sequenceSteps.length === 0) return alert("Name and steps required");
+
+        await fetch('/api/sequence/save', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({name, steps: sequenceSteps})
+        });
+        clearBuilder();
+        document.getElementById('seq-name').value = '';
+        loadLibrary();
+    }
+
+    async function runSequence(name) {
+        await fetch('/api/sequence/run', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({name})
+        });
+    }
+
+    async function deleteSequence(name) {
+        if(!confirm("Delete sequence?")) return;
+        await fetch('/api/sequence/delete', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({name})
+        });
+        loadLibrary();
+    }
+
+    async function resetAll() {
+        if(confirm("Reset all servos?")) {
+            await fetch('/api/reset', {method:'POST'});
+            loadControls();
+        }
+    }
+</script>
+</body>
+</html>
